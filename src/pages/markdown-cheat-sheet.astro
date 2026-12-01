@@ -1,0 +1,64 @@
+---
+// A Markdown reference. Each example is rendered at build time with the same renderer the editor uses,
+// so what you see here is exactly what the editor produces. Content is ours, so no sanitising is needed.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+import { render } from '../lib/render.js';
+
+const sections = [
+  { id: 'basics', title: 'Basics', items: [
+    ['Headings', '# Heading 1\n## Heading 2\n### Heading 3'],
+    ['Emphasis', '*italic* or _italic_\n\n**bold** or __bold__\n\n***bold italic***\n\n~~strikethrough~~'],
+    ['Paragraphs and line breaks', 'A blank line starts a new paragraph.\n\nEnd a line with two spaces  \nfor a line break inside a paragraph.'],
+    ['Links', '[Link text](https://vivekbhange.tech)\n\n[Link with a title](https://vivekbhange.tech "Hover text")\n\nBare URLs become links: https://example.com'],
+    ['Images', '![Alt text describing the image](/og.png)'],
+    ['Blockquotes', '> A quote.\n>\n> > A quote inside a quote.'],
+    ['Horizontal rule', 'Above\n\n---\n\nBelow'],
+  ] },
+  { id: 'lists', title: 'Lists', items: [
+    ['Bullet list', '- Apples\n- Oranges\n  - Blood oranges\n- Pears'],
+    ['Numbered list', '1. First\n2. Second\n3. Third'],
+    ['Task list', '- [x] Write the draft\n- [ ] Review it\n- [ ] Publish'],
+  ] },
+  { id: 'code', title: 'Code', items: [
+    ['Inline code', 'Run `npm install` first.'],
+    ['Code block with highlighting', '```python\ndef greet(name):\n    return f"Hello, {name}!"\n```'],
+  ] },
+  { id: 'tables', title: 'Tables', items: [
+    ['Table', '| Name  | Role     |\n| ----- | -------- |\n| Asha  | Design   |\n| Ravi  | Backend  |'],
+    ['Column alignment', '| Left | Centre | Right |\n| :--- | :----: | ----: |\n| a    |   b    |     c |'],
+  ] },
+  { id: 'extras', title: 'Extras', items: [
+    ['Footnotes', 'Here is a claim.[^1]\n\n[^1]: And here is its source.'],
+    ['Maths (KaTeX)', 'Inline: $a^2 + b^2 = c^2$\n\nBlock:\n\n$$\n\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}\n$$'],
+    ['Diagrams (Mermaid)', '```mermaid\nflowchart LR\n  A --> B --> C\n```'],
+    ['Escaping', '\\*Not italic\\* and \\# not a heading'],
+  ] },
+];
+const title = `Markdown Cheat Sheet: Syntax With Examples | ${SITE.name}`;
+const description = 'Every piece of Markdown syntax with a live example: headings, emphasis, links, images, lists, task lists, code, tables, footnotes, maths and Mermaid diagrams.';
+const ld = [{ '@type': 'TechArticle', headline: 'Markdown cheat sheet', description, url: `${SITE.origin}/markdown-cheat-sheet/`, author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl }, dateModified: SITE.updated }];
+---
+<Base title={title} description={description} jsonLd={ld}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Markdown cheat sheet</h1>
+      <p class="lede">Every piece of Markdown syntax, with what you type on the left and what you get on the right. Try any of it in the <a href="/">live editor</a>.</p>
+      <nav class="trust" aria-label="Sections">{sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}</nav>
+    </header>
+    {sections.map((s) => (
+      <section class="section" id={s.id} aria-labelledby={`${s.id}-h`}>
+        <h2 id={`${s.id}-h`}>{s.title}</h2>
+        <div class="cheat">
+          {s.items.map(([name, code]) => (
+            <div class="cheat-row">
+              <h3>{name}</h3>
+              <pre><code>{code}</code></pre>
+              <div class="md" set:html={render(code).replace(/<pre class="mermaid-src" data-mermaid>[\s\S]*?<\/pre>/, '<p><em>Renders as a flowchart in the editor.</em></p>')} />
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

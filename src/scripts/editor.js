@@ -1,0 +1,220 @@
+// The live editor. Everything happens in this tab: Markdown is rendered with markdown-it, cleaned with
+// DOMPurify (share links mean the text may come from someone else), and shown. No network requests.
+import DOMPurify from 'dompurify';
+import 'katex/dist/katex.min.css';
+import mdCss from '../styles/md.css?raw';
+import { render, titleOf, fileNameOf, stats } from '../lib/render.js';
+import { encode, decode, LONG_LINK } from '../lib/share.js';
+import SAMPLE from '../data/sample.md?raw';
+
+const root = document.querySelector('[data-editor]');
+if (root) init(root);
+
+// Links in the preview open in a new tab and never leak the page address.
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (node.tagName === 'A' && node.getAttribute('href')) {
+    node.setAttribute('target', '_blank');
+    node.setAttribute('rel', 'noopener noreferrer');
+  }
+});
+
+const clean = (html) => DOMPurify.sanitize(html, {
+  USE_PROFILES: { html: true, svg: true, mathMl: true },
+  ADD_ATTR: ['data-line', 'data-mermaid', 'target'],
+  FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select', 'iframe', 'object', 'embed', 'link', 'meta', 'base'],
+  FORBID_ATTR: ['formaction', 'srcset'],
+});
+
+function init(root) {
+  const $ = (s) => root.querySelector(s);
+  const src = $('#src');
+  const out = $('#out');
+  const panes = $('.panes');
+  const statsEl = $('[data-stats]');
+  const savedEl = $('[data-saved]');
+  const banner = $('[data-banner]');
+  const announcer = $('[data-announce]');
+  const KEY = 'md-preview:draft';
+  let autosave = true;
+
+  const store = {
+    get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
+    set: (v) => { try { localStorage.setItem(KEY, v); return true; } catch { return false; } },
+  };
+  const announce = (msg) => { announcer.textContent = ''; setTimeout(() => { announcer.textContent = msg; }, 100); };
+  const flash = (btn, text) => { const old = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1600); announce(text); };
+
+  // ---- starting text: a share link, else the saved draft, else the example ----
+  const shared = location.hash.includes('md=') ? decode(location.hash) : null;
+  if (shared !== null) {
+    src.value = shared;
+    autosave = false;
+    banner.hidden = false;
+    banner.textContent = 'You opened a shared document. Edits here are not saved to your draft; use Download .md to keep a copy.';
+    history.replaceState(null, '', location.pathname); // keep the long link out of the address bar after loading
+  } else {
+    src.value = store.get() ?? SAMPLE;
+  }
+
+  // ---- rendering ----
+  let mermaidMod;
+  const diagramCache = new Map();
+  let seq = 0;
+  async function drawDiagrams() {
+    const blocks = out.querySelectorAll('[data-mermaid]');
+    if (!blocks.length) return;
+    mermaidMod ??= import('mermaid').then((m) => {
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      m.default.initialize({
+        startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default', flowchart: { htmlLabels: false },
+        // A shared document must not be able to restyle the page through %%{init}%% directives.
+        secure: ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'maxEdges', 'theme', 'themeCSS', 'themeVariables', 'fontFamily', 'altFontFamily', 'htmlLabels', 'flowchart'],
+      });
+      return m.default;
+    });
+    const mermaid = await mermaidMod;
+    for (const pre of blocks) {
+      const code = pre.textContent;
+      let svg = diagramCache.get(code);
+      if (svg === undefined) {
+        try {
+          ({ svg } = await mermaid.render(`mmd-${++seq}`, code));
+          svg = DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true }, ADD_TAGS: ['foreignObject'] });
+        } catch (e) {
+          svg = null;
+          document.getElementById(`dmmd-${seq}`)?.remove(); // mermaid leaves an error node behind
+        }
+        diagramCache.set(code, svg);
+      }
+      if (!pre.isConnected) continue;
+      const fig = document.createElement('figure');
+      fig.className = 'diagram';
+      if (svg) fig.innerHTML = svg;
+      else { fig.classList.add('diagram-error'); fig.textContent = 'This diagram has a syntax error. Check the Mermaid code.'; }
+      pre.replaceWith(fig);
+    }
+  }
+
+  let frame = 0;
+  let saveTimer;
+  function update() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      out.innerHTML = clean(render(src.value));
+      drawDiagrams();
+      const s = stats(src.value);
+      statsEl.textContent = `${s.words.toLocaleString()} words · ${s.minutes} min read`;
+    });
+    if (!autosave) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { savedEl.textContent = store.set(src.value) ? 'Draft saved on this device' : ''; }, 400);
+  }
+  src.addEventListener('input', update);
+  update();
+
+  // ---- scroll sync: keep the preview near the part of the text being read ----
+  src.addEventListener('scroll', () => {
+    if (panes.dataset.viewMode !== 'split') return;
+    const lineHeight = parseFloat(getComputedStyle(src).lineHeight) || 22;
+    const line = Math.floor(src.scrollTop / lineHeight);
+    let target = null;
+    for (const el of out.querySelectorAll('[data-line]')) { if (+el.dataset.line <= line) target = el; else break; }
+    const pane = out.parentElement;
+    if (src.scrollTop + src.clientHeight >= src.scrollHeight - 4) pane.scrollTop = pane.scrollHeight;
+    else pane.scrollTop = target ? target.offsetTop - pane.offsetTop - 8 : 0;
+  }, { passive: true });
+
+  // ---- layout ----
+  const setView = (v) => {
+    panes.dataset.viewMode = v;
+    root.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  };
+  root.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  if (matchMedia('(max-width: 760px)').matches) setView('write');
+
+  // ---- files ----
+  const save = (blob, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  async function openFile(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { announce('That file is over 5 MB, which is too big for the editor.'); return; }
+    src.value = await file.text();
+    update();
+    announce(`Opened ${file.name}.`);
+  }
+  $('#open-file').addEventListener('change', (e) => { openFile(e.target.files[0]); e.target.value = ''; });
+  document.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+  document.addEventListener('drop', (e) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (!f) return;
+    e.preventDefault();
+    openFile(f);
+  });
+
+  function standalone() {
+    const title = titleOf(src.value, 'Document');
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const hasMath = out.querySelector('.katex');
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+${hasMath ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">\n' : ''}<style>
+body { margin: 0; padding: 40px 20px; background: #fff; color: #1f2328; font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+${mdCss}
+</style>
+</head>
+<body>
+<article class="md">
+${out.innerHTML}
+</article>
+</body>
+</html>
+`;
+  }
+
+  root.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'download-md') save(new Blob([src.value], { type: 'text/markdown;charset=utf-8' }), `${fileNameOf(src.value)}.md`);
+    if (act === 'download-html') save(new Blob([standalone()], { type: 'text/html;charset=utf-8' }), `${fileNameOf(src.value)}.html`);
+    if (act === 'copy-html') {
+      try { await navigator.clipboard.writeText(out.innerHTML.trim()); flash(btn, 'HTML copied'); } catch { flash(btn, 'Copy failed'); }
+    }
+    if (act === 'print') {
+      const prev = document.title;
+      document.title = titleOf(src.value, 'Document'); // browsers use the title as the PDF file name
+      window.print();
+      document.title = prev;
+    }
+    if (act === 'share') {
+      const url = `${location.origin}${location.pathname}#md=${encode(src.value)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        flash(btn, url.length > LONG_LINK ? 'Copied (long link)' : 'Link copied');
+        if (url.length > LONG_LINK) {
+          banner.hidden = false;
+          banner.textContent = `This link is ${url.length.toLocaleString()} characters long. Some chat apps cut long links short; for long documents, send the .md file instead.`;
+        }
+      } catch { flash(btn, 'Copy failed'); }
+    }
+    if (act === 'sample') {
+      if (src.value.trim() && src.value !== SAMPLE) {
+        // Keep the current text one undo away instead of asking for confirmation.
+        src.focus();
+        src.select();
+        document.execCommand?.('insertText', false, SAMPLE) || (src.value = SAMPLE);
+      } else src.value = SAMPLE;
+      update();
+      announce('Example loaded. Press Ctrl+Z in the editor to get your text back.');
+    }
+  });
+}

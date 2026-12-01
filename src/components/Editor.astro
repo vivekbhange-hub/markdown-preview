@@ -1,0 +1,49 @@
+---
+// The editor: a plain textarea (fast, accessible, works with every keyboard and screen reader)
+// and a live preview. Behaviour lives in src/scripts/editor.js.
+interface Props { focus: 'edit' | 'html' | 'pdf' }
+const { focus } = Astro.props;
+---
+<section class="editor" data-editor data-focus={focus} aria-label="Markdown editor">
+  <div class="toolbar" role="toolbar" aria-label="Document actions">
+    <div class="tb-group">
+      <label class="tb-btn" for="open-file">Open .md</label>
+      <input id="open-file" class="sr-only" type="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" />
+      <button type="button" class="tb-btn" data-act="download-md">Download .md</button>
+      <button type="button" class="tb-btn" data-act="sample">Example</button>
+    </div>
+    <div class="tb-group">
+      <button type="button" class={`tb-btn${focus === 'html' ? ' primary' : ''}`} data-act="copy-html">Copy HTML</button>
+      <button type="button" class={`tb-btn${focus === 'html' ? ' primary' : ''}`} data-act="download-html">Download HTML</button>
+      <button type="button" class={`tb-btn${focus === 'pdf' ? ' primary' : ''}`} data-act="print">Save as PDF</button>
+      <button type="button" class={`tb-btn${focus === 'edit' ? ' primary' : ''}`} data-act="share">Copy share link</button>
+    </div>
+    <div class="tb-group views" aria-label="Layout">
+      <button type="button" class="tb-btn" data-view="write" aria-pressed="false">Write</button>
+      <button type="button" class="tb-btn" data-view="split" aria-pressed="true">Split</button>
+      <button type="button" class="tb-btn" data-view="preview" aria-pressed="false">Preview</button>
+    </div>
+  </div>
+
+  <p class="banner" data-banner hidden></p>
+
+  <div class="panes" data-view-mode="split">
+    <div class="pane pane-src">
+      <label for="src" class="sr-only">Markdown</label>
+      <textarea id="src" spellcheck="true" autocapitalize="sentences" placeholder="Type or paste Markdown here…"></textarea>
+    </div>
+    <div class="pane pane-out">
+      <article id="out" class="md" aria-live="off" aria-label="Preview"></article>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span data-stats>0 words</span>
+    <span data-saved></span>
+    <span class="sr-only" data-announce aria-live="polite"></span>
+  </div>
+</section>
+
+<script>
+  import '../scripts/editor.js';
+</script>

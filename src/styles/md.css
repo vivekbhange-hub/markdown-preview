@@ -1,0 +1,61 @@
+/* Styles for rendered Markdown. Also embedded into downloaded HTML files, so keep it self-contained:
+   it uses its own variables with light defaults and a dark override. */
+.md { --md-ink: #1f2328; --md-muted: #59636e; --md-line: #d1d9e0; --md-soft: #f6f8fa; --md-link: #0969da; --md-mark: #fff8c5;
+  max-width: 780px; margin: 0 auto; color: var(--md-ink); line-height: 1.65; overflow-wrap: break-word; }
+@media (prefers-color-scheme: dark) {
+  .md { --md-ink: #e6edf3; --md-muted: #9198a1; --md-line: #3d444d; --md-soft: #151b23; --md-link: #4493f8; --md-mark: #4d4000; }
+}
+.md > :first-child { margin-top: 0; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin: 1.6em 0 .6em; line-height: 1.25; font-weight: 650; }
+.md h1 { font-size: 2em; padding-bottom: .3em; border-bottom: 1px solid var(--md-line); }
+.md h2 { font-size: 1.5em; padding-bottom: .3em; border-bottom: 1px solid var(--md-line); }
+.md h3 { font-size: 1.25em; }
+.md h4 { font-size: 1em; }
+.md h5, .md h6 { font-size: .9em; color: var(--md-muted); }
+.md p, .md ul, .md ol, .md blockquote, .md table, .md pre, .md figure, .md details { margin: 0 0 1em; }
+.md a { color: var(--md-link); text-underline-offset: .2em; }
+.md img { max-width: 100%; height: auto; }
+.md ul, .md ol { padding-left: 2em; }
+.md li + li { margin-top: .25em; }
+.md .contains-task-list { list-style: none; padding-left: 1.2em; }
+.md .task-list-item input { margin: 0 .5em 0 -1.2em; vertical-align: -1px; }
+.md blockquote { padding: 0 1em; color: var(--md-muted); border-left: .25em solid var(--md-line); }
+.md hr { height: 2px; border: 0; background: var(--md-line); margin: 1.8em 0; }
+.md mark { background: var(--md-mark); color: inherit; }
+.md code { font: .875em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--md-soft); padding: .15em .4em; border-radius: 6px; }
+.md pre { background: var(--md-soft); padding: 14px 16px; border-radius: 8px; overflow: auto; }
+.md pre code { background: none; padding: 0; font-size: .85em; }
+.md table { display: block; width: max-content; max-width: 100%; overflow: auto; border-collapse: collapse; }
+.md th, .md td { padding: 6px 13px; border: 1px solid var(--md-line); }
+.md th { font-weight: 600; background: var(--md-soft); }
+.md tr:nth-child(2n) td { background: color-mix(in srgb, var(--md-soft) 60%, transparent); }
+.md .footnotes { font-size: .875em; color: var(--md-muted); }
+.md .footnotes-sep { margin-top: 2.5em; }
+.md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.md .diagram { text-align: center; overflow-x: auto; }
+.md .diagram svg { max-width: 100%; height: auto; }
+.md .diagram-error, .md .mermaid-src { font-size: .875em; color: var(--md-muted); }
+/* code highlighting (GitHub-like) */
+.md .hljs-comment, .md .hljs-quote { color: #6e7781; font-style: italic; }
+.md .hljs-keyword, .md .hljs-selector-tag, .md .hljs-type, .md .hljs-meta .hljs-keyword { color: #cf222e; }
+.md .hljs-string, .md .hljs-regexp, .md .hljs-addition, .md .hljs-meta .hljs-string { color: #0a3069; }
+.md .hljs-number, .md .hljs-literal, .md .hljs-variable, .md .hljs-template-variable, .md .hljs-attr, .md .hljs-attribute { color: #0550ae; }
+.md .hljs-title, .md .hljs-title.function_, .md .hljs-section { color: #8250df; }
+.md .hljs-built_in, .md .hljs-symbol, .md .hljs-name, .md .hljs-selector-class, .md .hljs-selector-id { color: #953800; }
+.md .hljs-deletion { color: #82071e; background: #ffebe9; }
+.md .hljs-addition { background: #dafbe1; }
+@media (prefers-color-scheme: dark) {
+  .md .hljs-comment, .md .hljs-quote { color: #9198a1; }
+  .md .hljs-keyword, .md .hljs-selector-tag, .md .hljs-type, .md .hljs-meta .hljs-keyword { color: #ff7b72; }
+  .md .hljs-string, .md .hljs-regexp, .md .hljs-meta .hljs-string { color: #a5d6ff; }
+  .md .hljs-number, .md .hljs-literal, .md .hljs-variable, .md .hljs-template-variable, .md .hljs-attr, .md .hljs-attribute { color: #79c0ff; }
+  .md .hljs-title, .md .hljs-title.function_, .md .hljs-section { color: #d2a8ff; }
+  .md .hljs-built_in, .md .hljs-symbol, .md .hljs-name, .md .hljs-selector-class, .md .hljs-selector-id { color: #ffa657; }
+  .md .hljs-deletion { color: #ffdcd7; background: #67060c; }
+  .md .hljs-addition { color: #aff5b4; background: #033a16; }
+}
+@media print {
+  .md { --md-ink: #000; --md-link: #0645ad; max-width: none; }
+  .md pre, .md table, .md figure, .md blockquote { break-inside: avoid; }
+  .md h1, .md h2, .md h3 { break-after: avoid; }
+}
