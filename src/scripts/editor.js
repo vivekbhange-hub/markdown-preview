@@ -64,7 +64,7 @@ function init(root) {
     const blocks = out.querySelectorAll('[data-mermaid]');
     if (!blocks.length) return;
     mermaidMod ??= import('mermaid').then((m) => {
-      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      const dark = window.__theme?.isDark?.() ?? matchMedia('(prefers-color-scheme: dark)').matches;
       m.default.initialize({
         startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default', flowchart: { htmlLabels: false },
         // A shared document must not be able to restyle the page through %%{init}%% directives.
@@ -111,6 +111,8 @@ function init(root) {
   }
   src.addEventListener('input', update);
   update();
+  // Redraw diagrams in the new colours when the theme switch (or the system) changes.
+  document.addEventListener('themechange', () => { mermaidMod = null; diagramCache.clear(); update(); });
 
   // ---- scroll sync: keep the preview near the part of the text being read ----
   src.addEventListener('scroll', () => {
