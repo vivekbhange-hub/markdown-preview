@@ -31,7 +31,7 @@ const how = page.h1.charAt(0).toLowerCase() + page.h1.slice(1);
   <div class="wrap-wide">
     <header class="page-head">
       <h1>{page.h1}</h1>
-      <p class="lede">{page.lede}</p>
+      <p class="lede">{page.sub ?? page.lede}</p>
     </header>
     <Editor focus={page.focus} />
   </div>
@@ -39,6 +39,7 @@ const how = page.h1.charAt(0).toLowerCase() + page.h1.slice(1);
   <section class="section">
     <div class="wrap">
       <h2>{page.slug ? `How to ${how}` : 'How to use it'}</h2>
+      {page.sub && <p class="intro">{page.lede}</p>}
       <ol class="steps">{page.steps.map((s) => <li>{s}</li>)}</ol>
     </div>
   </section>
