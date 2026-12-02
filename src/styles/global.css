@@ -218,3 +218,17 @@ details[open]::details-content { height: auto; }
 .theme-btn .ti { display: none; }
 :root:not([data-theme-choice]) .theme-btn .ti-system, [data-theme-choice="system"] .theme-btn .ti-system,
 [data-theme-choice="light"] .theme-btn .ti-light, [data-theme-choice="dark"] .theme-btn .ti-dark { display: block; }
+
+/* Cheat sheet: example headings are paragraphs (one h1 per page) styled like the real thing. */
+.cheat-row .md .as-h1, .cheat-row .md .as-h2, .cheat-row .md .as-h3, .cheat-row .md .as-h4, .cheat-row .md .as-h5, .cheat-row .md .as-h6 { margin: .6em 0 .4em; line-height: 1.25; font-weight: 650; }
+.cheat-row .md .as-h1 { font-size: 2em; padding-bottom: .3em; border-bottom: 1px solid var(--md-line); }
+.cheat-row .md .as-h2 { font-size: 1.5em; padding-bottom: .3em; border-bottom: 1px solid var(--md-line); }
+.cheat-row .md .as-h3 { font-size: 1.25em; }
+
+/* "More free tools" row in the footer, shared by all of Vivek Bhange's tool sites. */
+.more-tools { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line, var(--rule, rgba(127,127,127,.25))); }
+.more-tools h2 { margin: 0 0 12px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.more-tools ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 10px 20px; }
+.more-tools a { display: grid; gap: 2px; text-decoration: none; }
+.more-tools a b { font-weight: 600; text-decoration: underline; text-underline-offset: .18em; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); }
+.more-tools a span { font-size: .85em; opacity: .75; }

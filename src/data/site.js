@@ -28,8 +28,8 @@ const SHARE = {
 export const TOOL_PAGES = [
   {
     slug: '', focus: 'edit',
-    title: 'Markdown Preview Online: Free Live Editor, No Sign-up',
-    description: 'Write Markdown and see it rendered as you type. GitHub-style tables, task lists, code highlighting, maths and Mermaid diagrams. Export to HTML or PDF. Free and private.',
+    title: 'Markdown Preview Online: Free Live Editor',
+    description: 'Write Markdown and see it rendered as you type: tables, task lists, code, maths and Mermaid diagrams. Export to HTML or PDF. Free and private.',
     h1: 'Markdown editor with live preview',
     lede: 'Write or paste Markdown on the left and see it rendered on the right as you type. Export to HTML or PDF, or share it as a link. Nothing is uploaded.',
     steps: ['Type or paste Markdown, or open a .md file from your device.', 'Watch the preview update as you type. Tables, code, maths and diagrams all render.', 'Download it as Markdown, HTML or PDF, or copy a share link.'],
@@ -37,8 +37,8 @@ export const TOOL_PAGES = [
   },
   {
     slug: 'markdown-to-html', focus: 'html', name: 'Markdown to HTML',
-    title: 'Markdown to HTML Converter: Free, Instant, Private',
-    description: 'Convert Markdown to clean HTML in your browser. Copy the HTML or download a styled, standalone HTML page. Supports tables, code, maths and diagrams. Free, nothing uploaded.',
+    title: 'Markdown to HTML Converter: Free, Private',
+    description: 'Convert Markdown to clean HTML in your browser. Copy the HTML or download a styled page. Tables, code, maths and diagrams. Free; nothing is uploaded.',
     h1: 'Convert Markdown to HTML',
     lede: 'Paste Markdown and get clean HTML. Copy just the HTML for your site or CMS, or download a complete, styled page that opens in any browser.',
     steps: ['Paste your Markdown or open a .md file.', 'Check the preview.', 'Select Copy HTML for the markup only, or Download HTML for a complete styled page.'],
@@ -50,8 +50,8 @@ export const TOOL_PAGES = [
   },
   {
     slug: 'markdown-to-pdf', focus: 'pdf', name: 'Markdown to PDF',
-    title: 'Markdown to PDF Converter: Free, No Upload',
-    description: 'Turn Markdown into a clean, printable PDF in your browser. Tables, code highlighting, maths and diagrams included. Free, no sign-up, and your document never leaves your device.',
+    title: 'Free Markdown to PDF Converter, No Upload',
+    description: 'Turn Markdown into a clean, printable PDF in your browser, with tables, code, maths and diagrams. Free, no sign-up, and nothing is uploaded.',
     h1: 'Convert Markdown to PDF',
     lede: 'Turn a Markdown document into a clean PDF with tidy headings, tables and code blocks. Your browser makes the PDF, so the document is never uploaded.',
     steps: ['Paste your Markdown or open a .md file.', 'Select Save as PDF.', 'In the print window, choose "Save as PDF" as the destination and save.'],
